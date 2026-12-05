@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Time at Sandrock: Relic Restoration &amp; Museum Reference</title>
+<style>
+  :root {
+    --bg: #15171e;
+    --panel: #1f222c;
+    --border: #363a48;
+    --text: #e8e9ee;
+    --muted: #949aad;
+    --accent: #4c8c6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px 16px 64px;
+  }
+  h1 {
+    font-size: 1.4rem;
+    margin: 0 0 4px;
+  }
+  h2 {
+    font-size: 1.05rem;
+    margin: 0 0 12px;
+  }
+  p.sub {
+    color: var(--muted);
+    margin: 0 0 24px;
+    font-size: 0.9rem;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .tab-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input[type="text"], select {
+    padding: 10px;
+    font-size: 1rem;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 100%;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+  .controls > div {
+    flex: 1 1 180px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    margin-top: 16px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  th.active {
+    color: var(--text);
+  }
+  th .arrow {
+    font-size: 0.75em;
+    margin-left: 4px;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .empty {
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 12px 0;
+  }
+  .reset-btn {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .reset-btn:hover {
+    border-color: var(--accent);
+  }
+  .view {
+    display: none;
+  }
+  .view.active {
+    display: block;
+  }
+  footer {
+    color: var(--muted);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 32px;
+  }
+  footer p { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>My Time at Sandrock: Relic Restoration &amp; Museum Reference</h1>
+  <p class="sub">Holding relic pieces and deciding what to restore first. Compare data disc cost, museum reputation, sell price, and furniture bonus for all 57 relics, and where to find their pieces.</p>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tab-all">All relics</button>
+    <button type="button" class="tab-btn" id="tab-value">Best value</button>
+  </div>
+
+  <div class="view active" id="view-all">
+    <div class="panel">
+      <h2>Filters</h2>
+      <div class="controls">
+        <div>
+          <label for="section-filter">Exhibit section</label>
+          <select id="section-filter">
+            <option value="">Any section</option>
+          </select>
+        </div>
+        <div>
+          <label for="size-filter">Exhibit size</label>
+          <select id="size-filter">
+            <option value="">Any size</option>
+          </select>
+        </div>
+        <div>
+          <label for="quest-filter">Unlocked by quest</label>
+          <select id="quest-filter">
+            <option value="">Any quest</option>
+          </select>
+        </div>
+        <div>
+          <label for="donation-filter">Museum donation</label>
+          <select id="donation-filter">
+            <option value="">Any</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+        <div style="flex: 1 1 100%;">
+          <label for="search-input">Search by name</label>
+          <input type="text" id="search-input" placeholder="e.g. Camera">
+        </div>
+        <div style="flex: 0 0 auto; align-self: flex-end;">
+          <button type="button" class="reset-btn" id="reset-btn">Reset filters</button>
+        </div>
+      </div>
+      <table id="relic-table">
+        <thead>
+          <tr>
+            <th data-key="number">#<span class="arrow"></span></th>
+            <th data-key="name">Name<span class="arrow"></span></th>
+            <th data-key="section">Section<span class="arrow"></span></th>
+            <th data-key="piecesToRestore">Pieces<span class="arrow"></span></th>
+            <th data-key="dataDiscCost">Data Disc Cost<span class="arrow"></span></th>
+            <th data-key="museumReputation">Reputation<span class="arrow"></span></th>
+            <th data-key="sellPriceGols">Sell Price (Gols)<span class="arrow"></span></th>
+            <th>Furniture Bonus</th>
+            <th data-key="exhibitSize">Exhibit Size<span class="arrow"></span></th>
+            <th>Where to Find</th>
+            <th data-key="quest">Quest<span class="arrow"></span></th>
+            <th data-key="museumDonation">Donation<span class="arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody id="relic-tbody"></tbody>
+      </table>
+      <div id="relic-empty" class="empty" style="display:none;">No relic matches this filter combination.</div>
+    </div>
+  </div>
+
+  <div class="view" id="view-value">
+    <div class="panel">
+      <h2>Best value</h2>
+      <p class="sub" style="margin-bottom:12px;">Reputation per data disc spent, and sell price per piece needed. Computed only where both fields are numeric for that relic; others are left out of the ranking.</p>
+      <table id="value-table">
+        <thead>
+          <tr>
+            <th data-key="name">Name<span class="arrow"></span></th>
+            <th data-key="repPerDisc">Reputation / Disc<span class="arrow"></span></th>
+            <th data-key="sellPerPiece">Sell Price (Gols) / Piece<span class="arrow"></span></th>
+            <th data-key="museumReputation">Reputation<span class="arrow"></span></th>
+            <th data-key="dataDiscCost">Data Disc Cost<span class="arrow"></span></th>
+            <th data-key="sellPriceGols">Sell Price (Gols)<span class="arrow"></span></th>
+            <th data-key="piecesToRestore">Pieces<span class="arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody id="value-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer id="disclosure">
+    <p>Data source: bloxodes.com, "All 57 Relics and How to Get Them in My Time at Sandrock" (https://bloxodes.com/wiki/my-time-at-sandrock/relics). Fetched 2026-12-05; page itself says "Updated on November 12, 2026".</p>
+    <p>57 relics parsed: 11 Small Exhibits (Shelves), 38 Medium Exhibits (Tables), 7 Large Exhibits (Platforms), 1 Mission Relic. The Mission Relic (Astronomical Telescope) has no museum reputation, sell price, or exhibit size listed in the source; these fields are stored as "not listed" rather than guessed. Single source; verify in game.</p>
+  </footer>
+</main>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  function uniqueSorted(arr) {
+    return Array.from(new Set(arr)).sort(function (a, b) { return a.localeCompare(b); });
+  }
+
+  var sectionFilter = document.getElementById("section-filter");
+  var sizeFilter = document.getElementById("size-filter");
+  var questFilter = document.getElementById("quest-filter");
+  var donationFilter = document.getElementById("donation-filter");
+  var searchInput = document.getElementById("search-input");
+  var resetBtn = document.getElementById("reset-btn");
+  var tbody = document.getElementById("relic-tbody");
+  var emptyMsg = document.getElementById("relic-empty");
+  var headers = document.querySelectorAll("#relic-table th[data-key]");
+
+  var allSections = uniqueSorted(RELICS.map(function (r) { return r.section; }));
+  var allSizes = uniqueSorted(RELICS.filter(function (r) { return r.exhibitSize; }).map(function (r) { return r.exhibitSize; }));
+  var allQuests = uniqueSorted(RELICS.filter(function (r) { return r.quest; }).map(function (r) { return r.quest; }));
+
+  function fillSelect(sel, values) {
+    values.forEach(function (v) {
+      var opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = v;
+      sel.appendChild(opt);
+    });
+  }
+
+  fillSelect(sectionFilter, allSections);
+  fillSelect(sizeFilter, allSizes);
+  fillSelect(questFilter, allQuests);
+
+  function matchesSection(r, val) {
+    if (!val) return true;
+    return r.section === val;
+  }
+
+  function matchesSize(r, val) {
+    if (!val) return true;
+    return r.exhibitSize === val;
+  }
+
+  function matchesQuest(r, val) {
+    if (!val) return true;
+    return r.quest === val;
+  }
+
+  function matchesDonation(r, val) {
+    if (!val) return true;
+    return r.museumDonation === val;
+  }
+
+  var sortKey = "number";
+  var sortDir = 1;
+
+  function currentRows() {
+    var q = searchInput.value.trim().toLowerCase();
+    var section = sectionFilter.value;
+    var size = sizeFilter.value;
+    var quest = questFilter.value;
+    var donation = donationFilter.value;
+
+    var rows = RELICS.filter(function (r) {
+      return matchesSection(r, section) &&
+        matchesSize(r, size) &&
+        matchesQuest(r, quest) &&
+        matchesDonation(r, donation) &&
+        (q.length === 0 || r.name.toLowerCase().indexOf(q) !== -1);
+    });
+
+    rows = rows.slice();
+    rows.sort(function (a, b) {
+      var av = a[sortKey];
+      var bv = b[sortKey];
+      var cmp;
+      if (typeof av === "number" || typeof bv === "number") {
+        var an = av === null || av === undefined ? -Infinity : av;
+        var bn = bv === null || bv === undefined ? -Infinity : bv;
+        cmp = an - bn;
+      } else {
+        av = av || "";
+        bv = bv || "";
+        cmp = String(av).localeCompare(String(bv));
+      }
+      if (cmp === 0) return a.number - b.number;
+      return sortDir * cmp;
+    });
+    return rows;
+  }
+
+  function appendCell(tr, content) {
+    var td = document.createElement("td");
+    if (content instanceof Node) {
+      td.appendChild(content);
+    } else {
+      td.textContent = content;
+    }
+    tr.appendChild(td);
+  }
+
+  function textOrMuted(value) {
+    if (value === null || value === undefined) {
+      var span = document.createElement("span");
+      span.className = "muted";
+      span.textContent = "not listed";
+      return span;
+    }
+    return value;
+  }
+
+  function render() {
+    var rows = currentRows();
+    tbody.innerHTML = "";
+    if (rows.length === 0) {
+      emptyMsg.style.display = "block";
+      return;
+    }
+    emptyMsg.style.display = "none";
+
+    rows.forEach(function (r) {
+      var tr = document.createElement("tr");
+      appendCell(tr, r.number);
+      appendCell(tr, r.name);
+      appendCell(tr, r.section);
+      appendCell(tr, textOrMuted(r.piecesToRestore));
+      appendCell(tr, textOrMuted(r.dataDiscCost));
+      appendCell(tr, textOrMuted(r.museumReputation));
+      appendCell(tr, textOrMuted(r.sellPriceGols));
+      appendCell(tr, textOrMuted(r.furnitureBonus));
+      appendCell(tr, textOrMuted(r.exhibitSize));
+      appendCell(tr, textOrMuted(r.whereToFind));
+      appendCell(tr, textOrMuted(r.quest));
+      appendCell(tr, textOrMuted(r.museumDonation));
+      tbody.appendChild(tr);
+    });
+  }
+
+  sectionFilter.addEventListener("change", render);
+  sizeFilter.addEventListener("change", render);
+  questFilter.addEventListener("change", render);
+  donationFilter.addEventListener("change", render);
+  searchInput.addEventListener("input", render);
+  resetBtn.addEventListener("click", function () {
+    sectionFilter.value = "";
+    sizeFilter.value = "";
+    questFilter.value = "";
+    donationFilter.value = "";
+    searchInput.value = "";
+    render();
+  });
+
+  headers.forEach(function (th) {
+    th.addEventListener("click", function () {
+      var key = th.getAttribute("data-key");
+      if (sortKey === key) {
+        sortDir = -sortDir;
+      } else {
+        sortKey = key;
+        sortDir = 1;
+      }
+      headers.forEach(function (h) {
+        h.classList.remove("active");
+        var arrow = h.querySelector(".arrow");
+        if (arrow) arrow.textContent = "";
+      });
+      th.classList.add("active");
+      var arrow = th.querySelector(".arrow");
+      if (arrow) arrow.textContent = sortDir === 1 ? "↑" : "↓";
+      render();
+    });
+  });
+
+  render();
+
+  // Best-value view
+  var valueTbody = document.getElementById("value-tbody");
+  var valueHeaders = document.querySelectorAll("#value-table th[data-key]");
+  var valueSortKey = "repPerDisc";
+  var valueSortDir = -1;
+
+  var valueRows = RELICS
+    .filter(function (r) {
+      return typeof r.museumReputation === "number" && typeof r.dataDiscCost === "number" && r.dataDiscCost > 0;
+    })
+    .map(function (r) {
+      var repPerDisc = r.museumReputation / r.dataDiscCost;
+      var sellPerPiece = (typeof r.sellPriceGols === "number" && typeof r.piecesToRestore === "number" && r.piecesToRestore > 0)
+        ? r.sellPriceGols / r.piecesToRestore
+        : null;
+      return {
+        name: r.name,
+        repPerDisc: repPerDisc,
+        sellPerPiece: sellPerPiece,
+        museumReputation: r.museumReputation,
+        dataDiscCost: r.dataDiscCost,
+        sellPriceGols: r.sellPriceGols,
+        piecesToRestore: r.piecesToRestore
+      };
+    });
+
+  function renderValue() {
+    var rows = valueRows.slice();
+    rows.sort(function (a, b) {
+      var av = a[valueSortKey];
+      var bv = b[valueSortKey];
+      var cmp;
+      if (typeof av === "number" || typeof bv === "number") {
+        var an = av === null || av === undefined ? -Infinity : av;
+        var bn = bv === null || bv === undefined ? -Infinity : bv;
+        cmp = an - bn;
+      } else {
+        cmp = String(av || "").localeCompare(String(bv || ""));
+      }
+      if (cmp === 0) return a.name.localeCompare(b.name);
+      return valueSortDir * cmp;
+    });
+    valueTbody.innerHTML = "";
+    rows.forEach(function (r) {
+      var tr = document.createElement("tr");
+      appendCell(tr, r.name);
+      appendCell(tr, r.repPerDisc.toFixed(2));
+      appendCell(tr, textOrMuted(r.sellPerPiece === null ? null : r.sellPerPiece.toFixed(1)));
+      appendCell(tr, r.museumReputation);
+      appendCell(tr, r.dataDiscCost);
+      appendCell(tr, textOrMuted(r.sellPriceGols));
+      appendCell(tr, textOrMuted(r.piecesToRestore));
+      valueTbody.appendChild(tr);
+    });
+  }
+
+  valueHeaders.forEach(function (th) {
+    th.addEventListener("click", function () {
+      var key = th.getAttribute("data-key");
+      if (valueSortKey === key) {
+        valueSortDir = -valueSortDir;
+      } else {
+        valueSortKey = key;
+        valueSortDir = 1;
+      }
+      valueHeaders.forEach(function (h) {
+        h.classList.remove("active");
+        var arrow = h.querySelector(".arrow");
+        if (arrow) arrow.textContent = "";
+      });
+      th.classList.add("active");
+      var arrow = th.querySelector(".arrow");
+      if (arrow) arrow.textContent = valueSortDir === 1 ? "↑" : "↓";
+      renderValue();
+    });
+  });
+
+  renderValue();
+
+  // Tabs
+  var tabAll = document.getElementById("tab-all");
+  var tabValue = document.getElementById("tab-value");
+  var viewAll = document.getElementById("view-all");
+  var viewValue = document.getElementById("view-value");
+
+  tabAll.addEventListener("click", function () {
+    tabAll.classList.add("active");
+    tabValue.classList.remove("active");
+    viewAll.classList.add("active");
+    viewValue.classList.remove("active");
+  });
+  tabValue.addEventListener("click", function () {
+    tabValue.classList.add("active");
+    tabAll.classList.remove("active");
+    viewValue.classList.add("active");
+    viewAll.classList.remove("active");
+  });
+})();
+</script>
+</body>
+</html>
